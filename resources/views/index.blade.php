@@ -13,9 +13,7 @@
         .schedule-overlay { height: 1920px; } /* 24 jam x 80px */
     </style>
 </head>
-<body class="bg-gray-50 font-sans antialiased text-gray-900" x-data="{ openSlideOver: false, sidebarOpen: false, openEdit: false, editForm: { id: '', deskripsi: '', tanggal: '', jam: '', jam_selesai: '', prioritas: '', jenis: '' }, tambahForm: { jam: '', jam_selesai: '' }, kalkulasiDurasi(mulai, selesai) { if(!mulai || !selesai) return 0; let m = mulai.split(':'); let s = selesai.split(':'); let tM = parseInt(m[0])*60 + parseInt(m[1]); let tS = parseInt(s[0])*60 + parseInt(s[1]); if(tS < tM) tS += 24*60; return tS - tM; } }">
-
-    <div class="flex h-screen overflow-hidden bg-gray-50">
+<body class="bg-gray-50 font-sans antialiased text-gray-900" x-data="{ openSlideOver: {{ $errors->any() ? 'true' : 'false' }}, sidebarOpen: false, openEdit: false, editForm: { id: '', deskripsi: '', tanggal: '', jam: '', jam_selesai: '', prioritas: '', jenis: '' }, tambahForm: { jam: '', jam_selesai: '' }, kalkulasiDurasi(mulai, selesai) { if(!mulai || !selesai) return 0; let m = mulai.split(':'); let s = selesai.split(':'); let tM = parseInt(m[0])*60 + parseInt(m[1]); let tS = parseInt(s[0])*60 + parseInt(s[1]); if(tS < tM) tS += 24*60; return tS - tM; } }">
         
         <div x-show="sidebarOpen" class="relative z-50" role="dialog" aria-modal="true" x-cloak>
             <div x-show="sidebarOpen" x-transition:opacity class="fixed inset-0 bg-gray-900/80 backdrop-blur-sm" @click="sidebarOpen = false"></div>
@@ -37,6 +35,7 @@
                                 <ul role="list" class="-mx-2 space-y-2">
                                     <li><a href="{{ route('jadwal.index') }}" class="bg-indigo-50 text-indigo-700 group flex gap-x-3 rounded-md p-2 text-sm leading-6 font-semibold">Route Card (Dashboard)</a></li>
                                     <li><a href="{{ route('jadwal.tracking') }}" class="text-gray-600 hover:text-indigo-600 hover:bg-indigo-50 group flex gap-x-3 rounded-md p-2 text-sm leading-6 font-semibold transition">Route Tracking Overview</a></li>
+                                    <li><a href="{{ route('zen.index') }}" class="text-gray-600 hover:text-indigo-600 hover:bg-indigo-50 group flex gap-x-3 rounded-md p-2 text-sm leading-6 font-semibold transition">Mode Zen</a></li>
                                     <li><a href="{{ route('pengaturan.index') }}" class="text-gray-600 hover:text-indigo-600 hover:bg-indigo-50 group flex gap-x-3 rounded-md p-2 text-sm leading-6 font-semibold transition">Pengaturan</a></li>
                                     <li><a href="{{ route('panduan') }}" class="text-gray-600 hover:text-indigo-600 hover:bg-indigo-50 group flex gap-x-3 rounded-md p-2 text-sm leading-6 font-semibold transition">Panduan Aplikasi</a></li>
                                 </ul>
@@ -242,47 +241,61 @@
                                 </div>
                             </div>
                             <div class="relative flex-1 px-4 py-6 sm:px-6">
-                                <form action="{{ route('jadwal.store') }}" method="POST" class="space-y-6">
-                                    @csrf
-                                    <div>
-                                        <label class="block text-sm font-medium leading-6 text-gray-900">Nama/Deskripsi</label>
-                                        <input type="text" name="deskripsi" class="mt-2 block w-full rounded-md border-0 py-2 px-3 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 focus:ring-2 focus:ring-indigo-600 sm:text-sm" required>
-                                    </div>
-                                    
-                                    <div class="grid grid-cols-2 gap-4">
-                                        <div>
-                                            <label class="block text-sm font-medium leading-6 text-gray-900">Tanggal</label>
-                                            <input type="date" name="tanggal" class="mt-2 block w-full rounded-md border-0 py-2 px-3 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 focus:ring-2 focus:ring-indigo-600 sm:text-sm" required>
-                                        </div>
-                                        <div>
-                                            <label class="block text-sm font-medium leading-6 text-gray-900">Prioritas</label>
-                                            <select name="prioritas" class="mt-2 block w-full rounded-md border-0 py-2 px-3 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 focus:ring-2 focus:ring-indigo-600 sm:text-sm">
-                                                @foreach($kustomisasis->where('tipe', 'prioritas') as $kp)
-                                                    <option value="{{ $kp->nama }}">Prioritas {{ $kp->nama }}</option>
-                                                @endforeach
-                                            </select>
-                                        </div>
-                                    </div>
+                               @if($errors->any())
+    <div class="mb-4 rounded-md bg-red-50 border border-red-200 p-3">
+        <p class="text-sm font-semibold text-red-700 mb-1">Gagal menyimpan kegiatan:</p>
+        <ul class="text-xs text-red-600 list-disc list-inside">
+            @foreach($errors->all() as $error)
+                <li>{{ $error }}</li>
+            @endforeach
+        </ul>
+    </div>
+@endif
+<form action="{{ route('jadwal.store') }}" method="POST" class="space-y-6">
+    @csrf
+    <div>
+        <label class="block text-sm font-medium leading-6 text-gray-900">Nama/Deskripsi</label>
+        <input type="text" name="deskripsi" value="{{ old('deskripsi') }}" class="mt-2 block w-full rounded-md border-0 py-2 px-3 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 focus:ring-2 focus:ring-indigo-600 sm:text-sm" required>
+        @error('deskripsi') <p class="text-red-500 text-xs mt-1">{{ $message }}</p> @enderror
+    </div>
+    
+    <div class="grid grid-cols-2 gap-4">
+        <div>
+            <label class="block text-sm font-medium leading-6 text-gray-900">Tanggal</label>
+            <input type="date" name="tanggal" value="{{ old('tanggal', $tanggal_aktif) }}" class="mt-2 block w-full rounded-md border-0 py-2 px-3 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 focus:ring-2 focus:ring-indigo-600 sm:text-sm" required>
+            @error('tanggal') <p class="text-red-500 text-xs mt-1">{{ $message }}</p> @enderror
+        </div>
+        <div>
+            <label class="block text-sm font-medium leading-6 text-gray-900">Prioritas</label>
+            <select name="prioritas" class="mt-2 block w-full rounded-md border-0 py-2 px-3 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 focus:ring-2 focus:ring-indigo-600 sm:text-sm">
+                @foreach($kustomisasis->where('tipe', 'prioritas') as $kp)
+                    <option value="{{ $kp->nama }}" {{ old('prioritas') == $kp->nama ? 'selected' : '' }}>Prioritas {{ $kp->nama }}</option>
+                @endforeach
+            </select>
+        </div>
+    </div>
 
-                                    <div class="grid grid-cols-2 gap-4">
-                                        <div>
-                                            <label class="block text-sm font-medium leading-6 text-gray-900">Jam Mulai</label>
-                                            <input type="time" name="jam" x-model="tambahForm.jam" class="mt-2 block w-full rounded-md border-0 py-2 px-3 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 focus:ring-2 focus:ring-indigo-600 sm:text-sm" required>
-                                        </div>
-                                        <div>
-                                            <label class="block text-sm font-medium leading-6 text-gray-900">Jam Selesai <span class="text-indigo-600 font-bold ml-1" x-text="'(' + kalkulasiDurasi(tambahForm.jam, tambahForm.jam_selesai) + ' mnt)'"></span></label>
-                                            <input type="time" name="jam_selesai" x-model="tambahForm.jam_selesai" class="mt-2 block w-full rounded-md border-0 py-2 px-3 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 focus:ring-2 focus:ring-indigo-600 sm:text-sm" required>
-                                        </div>
-                                    </div>
+    <div class="grid grid-cols-2 gap-4">
+        <div>
+            <label class="block text-sm font-medium leading-6 text-gray-900">Jam Mulai</label>
+            <input type="time" name="jam" x-model="tambahForm.jam" value="{{ old('jam') }}" class="mt-2 block w-full rounded-md border-0 py-2 px-3 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 focus:ring-2 focus:ring-indigo-600 sm:text-sm" required>
+            @error('jam') <p class="text-red-500 text-xs mt-1">{{ $message }}</p> @enderror
+        </div>
+        <div>
+            <label class="block text-sm font-medium leading-6 text-gray-900">Jam Selesai <span class="text-indigo-600 font-bold ml-1" x-text="'(' + kalkulasiDurasi(tambahForm.jam, tambahForm.jam_selesai) + ' mnt)'"></span></label>
+            <input type="time" name="jam_selesai" x-model="tambahForm.jam_selesai" value="{{ old('jam_selesai') }}" class="mt-2 block w-full rounded-md border-0 py-2 px-3 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 focus:ring-2 focus:ring-indigo-600 sm:text-sm" required>
+            @error('jam_selesai') <p class="text-red-500 text-xs mt-1">{{ $message }}</p> @enderror
+        </div>
+    </div>
 
-                                    <div>
-                                        <label class="block text-sm font-medium leading-6 text-gray-900">Jenis Kegiatan</label>
-                                        <select name="jenis_kegiatan" class="mt-2 block w-full rounded-md border-0 py-2 px-3 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 focus:ring-2 focus:ring-indigo-600 sm:text-sm">
-                                            @foreach($kustomisasis->where('tipe', 'jenis') as $kj)
-                                                <option value="{{ $kj->nama }}">{{ ucfirst($kj->nama) }}</option>
-                                            @endforeach
-                                        </select>
-                                    </div>
+    <div>
+        <label class="block text-sm font-medium leading-6 text-gray-900">Jenis Kegiatan</label>
+        <select name="jenis_kegiatan" class="mt-2 block w-full rounded-md border-0 py-2 px-3 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 focus:ring-2 focus:ring-indigo-600 sm:text-sm">
+            @foreach($kustomisasis->where('tipe', 'jenis') as $kj)
+                <option value="{{ $kj->nama }}" {{ old('jenis_kegiatan') == $kj->nama ? 'selected' : '' }}>{{ ucfirst($kj->nama) }}</option>
+            @endforeach
+        </select>
+    </div>
                                     
                                     <div class="flex justify-end gap-3 pt-6 border-t border-gray-100 mt-8">
                                         <button type="button" @click="openSlideOver = false" class="rounded-md bg-white px-4 py-2 text-sm font-semibold text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 hover:bg-gray-50">Batal</button>
