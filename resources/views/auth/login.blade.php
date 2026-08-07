@@ -24,7 +24,9 @@
             </div>
             <button type="submit" class="w-full bg-indigo-600 text-white font-semibold py-2 rounded-lg hover:bg-indigo-700 transition">Masuk</button>
         </form>
-
+            <div class="text-right text-sm">
+                <a href="{{ route('password.request') }}" class="text-indigo-600 hover:underline">Lupa password?</a>
+            </div>
         <p class="mt-4 text-center text-sm text-gray-600">Belum punya akun? <a href="{{ route('register') }}" class="text-indigo-600 hover:underline font-medium">Daftar di sini</a></p>
     </div>
 </body>

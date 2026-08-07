@@ -32,6 +32,7 @@
                                 <ul role="list" class="-mx-2 space-y-2">
                                     <li><a href="{{ route('jadwal.index') }}" class="text-gray-600 hover:text-indigo-600 hover:bg-indigo-50 group flex gap-x-3 rounded-md p-2 text-sm leading-6 font-semibold transition">Route Card (Dashboard)</a></li>
                                     <li><a href="{{ route('jadwal.tracking') }}" class="text-gray-600 hover:text-indigo-600 hover:bg-indigo-50 group flex gap-x-3 rounded-md p-2 text-sm leading-6 font-semibold transition">Route Tracking Overview</a></li>
+                                    <li><a href="{{ route('zen.index') }}" class="text-gray-600 hover:text-indigo-600 hover:bg-indigo-50 group flex gap-x-3 rounded-md p-2 text-sm leading-6 font-semibold transition">Mode Zen</a></li>
                                     <li><a href="{{ route('pengaturan.index') }}" class="bg-indigo-50 text-indigo-700 group flex gap-x-3 rounded-md p-2 text-sm leading-6 font-semibold transition">Pengaturan</a></li>
                                     <li><a href="{{ route('panduan') }}" class="text-gray-600 hover:text-indigo-600 hover:bg-indigo-50 group flex gap-x-3 rounded-md p-2 text-sm leading-6 font-semibold transition">Panduan Aplikasi</a></li>
                                 </ul>
@@ -81,7 +82,7 @@
                                     </div>
                                     <div>
                                         <label class="block text-sm font-medium leading-6 text-gray-900">Alamat Email</label>
-                                        <input type="email" name="email" value="{{ Auth::user()->email }}" class="mt-2 block w-full rounded-md border-0 py-2 px-3 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 focus:ring-2 focus:ring-indigo-600 sm:text-sm" required>
+                                        <input type="email" name="email" value="{{ Auth::user()->email }}" readonly class="mt-2 block w-full rounded-md border-0 py-2 px-3 text-gray-500 bg-gray-100 shadow-sm ring-1 ring-inset ring-gray-300 cursor-not-allowed sm:text-sm">
                                     </div>
                                 </div>
                                 <div class="mt-6 flex justify-end">

@@ -31,22 +31,16 @@ class ProfileController
         return view('pengaturan', compact('kustomisasis'));
     }
     
-    public function updatePassword(Request $request)
-    {
-        $request->validate([
-            'current_password' => 'required',
-            'password' => 'required|string|min:8|confirmed',
-        ]);
+    public function updateProfile(Request $request)
+{
+    $request->validate([
+        'name' => 'required|string|max:255',
+    ]);
 
-        $user = Auth::user();
+    $user = Auth::user();
+    $user->name = $request->name;
+    $user->save();
 
-        if (!Hash::check($request->current_password, $user->password)) {
-            return back()->withErrors(['current_password' => 'Password saat ini tidak cocok!']);
-        }
-
-        $user->password = Hash::make($request->password);
-        $user->save();
-
-        return back()->with('success_password', 'Password berhasil diperbarui!');
-    }
+    return back()->with('success_profile', 'Profil berhasil diperbarui!');
+}
 }
